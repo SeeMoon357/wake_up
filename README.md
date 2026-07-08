@@ -22,8 +22,16 @@ Wake Up 是一个早起质押挑战应用。用户把 BOT 质押进智能合约�
 - **BOT Chain Testnet integration**: Wake Up runs on BOT Chain Testnet with BOT as the native staking token.
 - **High-frequency real-world commitment**: daily wake-up check-ins are a natural low-cost on-chain action.
 - **On-chain history analysis**: the frontend reads `ChallengeJoined`, `CheckInSuccess`, `ChallengeRestarted`, and `WithdrawalSuccess` events.
-- **DeepSeek AI Coach**: advice is generated from the user’s real on-chain challenge summary. The API key stays server-side in `DEEPSEEK_API_KEY`.
-- **No database or indexer**: Next.js reads directly from BOT Chain and uses `/api/coach` as a lightweight serverless route.
+- **DeepSeek AI Coach**: advice is generated from the user’s real on-chain challenge summary.
+
+## Why BOT Chain?
+
+Wake Up is an EVM-compatible habit commitment app, so it can run on many EVM networks. BOT Chain is a better fit for this use case because check-ins are small, frequent, time-sensitive actions.
+
+- **Fast confirmation matters**: a wake-up check-in should feel instant. If a user needs to wait through a slow confirmation window, the product stops feeling like a real morning routine.
+- **Low fees fit daily behavior**: users may check in every day and restart challenges multiple times. Low transaction cost keeps the commitment mechanism practical instead of turning each check-in into a fee decision.
+- **EVM compatibility keeps migration simple**: Wake Up can reuse its existing Solidity contract and frontend wallet stack while moving the daily interaction layer to a chain that better matches the product rhythm.
+- **On-chain habits need smooth UX**: the value of this DApp is not a one-time transaction; it is repeated behavioral reinforcement. BOT Chain’s faster and cheaper environment makes that repetition easier to sustain.
 
 ## Tech Stack
 
@@ -94,20 +102,3 @@ Open `http://localhost:3000`.
 - Demo join tx: `0xdbe5cbed5cd9af93812bca4e43c01eb28c3a5646476dc7961632e9e4af7dcd93`
 - Demo join tx link: `https://scan.bohr.life/tx/0xdbe5cbed5cd9af93812bca4e43c01eb28c3a5646476dc7961632e9e4af7dcd93`
 - Suggested track: Open Track / EVM Deployment
-
-## X Post Template
-
-```text
-Wake Up on BOT Chain turns real-world habit commitment into low-cost on-chain check-ins.
-Users stake BOT, complete wake-up challenges, and get DeepSeek AI coaching from real BOT Chain event history.
-Built for BOT Chain Builder Challenge.
-@BOTChain_ai
-```
-
-## Security Notes
-
-- Never commit `DEEPSEEK_API_KEY`, private keys, or `.env.local`.
-- The frontend only sends a structured on-chain summary to `/api/coach`.
-- The AI Coach does not receive private keys, seed phrases, or wallet signatures.
-- If `NEXT_PUBLIC_CONTRACT_ADDRESS` has no bytecode on the current chain, the app disables write actions to prevent accidental no-op transactions.
-
