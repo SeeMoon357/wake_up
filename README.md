@@ -2,7 +2,7 @@
 
 > A real-world habit commitment DApp on BOT Chain: stake BOT, check in on-chain, and get AI coaching from real challenge history.
 
-Wake Up 是一个早起质押挑战应用。用户把 BOT 质押进智能合约，按目标时间窗口连续打卡 3 次后即可提现押金。本黑客松分支将原有 EVM DApp 接入 BOT Chain Testnet，并新增 DeepSeek AI Coach：前端读取用户真实链上事件历史，再由 `/api/coach` 服务端路由调用 DeepSeek 生成个性化建议。
+Wake Up 是一个构建在 BOT Chain Testnet 上的早起质押挑战应用。用户把 BOT 质押进智能合约，按目标时间窗口连续打卡 3 次后即可提现押金。它把现实世界的早起承诺变成低成本、可验证、可重复的链上行为，并通过 DeepSeek AI Coach 读取真实链上历史生成个性化建议。
 
 ## BOT Chain Deployment
 
@@ -26,11 +26,11 @@ Wake Up 是一个早起质押挑战应用。用户把 BOT 质押进智能合约�
 
 ## Why BOT Chain?
 
-Wake Up is an EVM-compatible habit commitment app, so it can run on many EVM networks. BOT Chain is a better fit for this use case because check-ins are small, frequent, time-sensitive actions.
+Wake Up uses BOT Chain as the execution layer for real-world habit commitments. A wake-up check-in is small, frequent, and time-sensitive, so it benefits directly from low fees and fast confirmation.
 
 - **Fast confirmation matters**: a wake-up check-in should feel instant. If a user needs to wait through a slow confirmation window, the product stops feeling like a real morning routine.
 - **Low fees fit daily behavior**: users may check in every day and restart challenges multiple times. Low transaction cost keeps the commitment mechanism practical instead of turning each check-in into a fee decision.
-- **EVM compatibility keeps migration simple**: Wake Up can reuse its existing Solidity contract and frontend wallet stack while moving the daily interaction layer to a chain that better matches the product rhythm.
+- **Built for real-world routines**: Wake Up is not a one-time transaction flow; it is a daily commitment loop where the chain needs to stay cheap, responsive, and reliable.
 - **On-chain habits need smooth UX**: the value of this DApp is not a one-time transaction; it is repeated behavioral reinforcement. BOT Chain’s faster and cheaper environment makes that repetition easier to sustain.
 
 ## Tech Stack
@@ -101,4 +101,4 @@ Open `http://localhost:3000`.
 - Deployment tx: `https://scan.bohr.life/tx/0xec9deb704d7be1d88906351208efbde4ad649f001a10703af4a17e97041d20d1`
 - Demo join tx: `0xdbe5cbed5cd9af93812bca4e43c01eb28c3a5646476dc7961632e9e4af7dcd93`
 - Demo join tx link: `https://scan.bohr.life/tx/0xdbe5cbed5cd9af93812bca4e43c01eb28c3a5646476dc7961632e9e4af7dcd93`
-- Suggested track: Open Track / EVM Deployment
+- Suggested track: DePIN / Real World Application
