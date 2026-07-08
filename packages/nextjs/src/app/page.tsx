@@ -36,10 +36,10 @@ export default function Home() {
                 使用指南
               </a>
 
-              {/* Sepolia 网络标识 */}
+              {/* 目标网络标识 */}
               <div className="hidden sm:flex items-center space-x-2 px-3 py-1.5 bg-gray-100 rounded-lg border border-gray-200">
                 <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
-                <span className="text-sm font-medium text-gray-700">BOT Chain Testnet</span>
+                <span className="text-sm font-medium text-gray-700">目标网络：BOT Chain Testnet</span>
               </div>
               
               <ConnectButton />

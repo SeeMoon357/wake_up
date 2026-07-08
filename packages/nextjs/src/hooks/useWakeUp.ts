@@ -1,5 +1,5 @@
 import { useAccount, useBlockNumber, useChainId, usePublicClient, useReadContract, useWriteContract, useWaitForTransactionReceipt } from 'wagmi';
-import { CONTRACT_ADDRESS } from '@/config/wagmi';
+import { CONTRACT_ADDRESS, PRIMARY_CHAIN_ID } from '@/config/wagmi';
 import WakeUpABIJson from '@/contracts/WakeUp.json';
 import { useEffect, useState } from 'react';
 import type { Abi } from 'viem';
@@ -57,6 +57,14 @@ export function useWakeUp() {
     let cancelled = false;
 
     const checkContract = async () => {
+      if (chainId !== PRIMARY_CHAIN_ID) {
+        setIsContractReady(false);
+        setIsCheckingContract(false);
+        setContractError('当前版本仅支持 BOT Chain Testnet，请切换网络后继续');
+        setLocalUserData(null);
+        return;
+      }
+
       if (!publicClient || !CONTRACT_ADDRESS) {
         setIsContractReady(false);
         setIsCheckingContract(false);

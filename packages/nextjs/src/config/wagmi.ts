@@ -1,6 +1,5 @@
 import { getDefaultConfig } from '@rainbow-me/rainbowkit';
 import { defineChain } from 'viem';
-import { sepolia } from 'wagmi/chains';
 
 export const botChainTestnet = defineChain({
   id: 968,
@@ -32,11 +31,11 @@ if (!projectId) {
 }
 
 // Wagmi 配置
-// 黑客松版本主推 BOT Chain Testnet，同时保留 Sepolia 体验入口
+// 黑客松版本只开放 BOT Chain Testnet，避免跨链地址误读
 export const config = getDefaultConfig({
   appName: 'Wake Up on BOT Chain',
   projectId,
-  chains: [botChainTestnet, sepolia],
+  chains: [botChainTestnet],
   ssr: true, // 支持服务端渲染
 });
 
@@ -44,6 +43,7 @@ export const config = getDefaultConfig({
 export const CONTRACT_ADDRESS = process.env.NEXT_PUBLIC_CONTRACT_ADDRESS as `0x${string}`;
 export const CONTRACT_DEPLOY_BLOCK = BigInt(process.env.NEXT_PUBLIC_CONTRACT_DEPLOY_BLOCK || '0');
 export const PRIMARY_CHAIN = botChainTestnet;
+export const PRIMARY_CHAIN_ID = botChainTestnet.id;
 
 // 网络配置
 export const SUPPORTED_CHAINS = {
@@ -66,28 +66,6 @@ export const SUPPORTED_CHAINS = {
     },
     blockExplorers: {
       default: { name: 'BOTScan', url: 'https://scan.bohr.life' },
-    },
-    testnet: true,
-  },
-  sepolia: {
-    id: 11155111,
-    name: 'Sepolia',
-    network: 'sepolia',
-    nativeCurrency: {
-      decimals: 18,
-      name: 'Sepolia ETH',
-      symbol: 'ETH',
-    },
-    rpcUrls: {
-      default: {
-        http: ['https://rpc.sepolia.org'],
-      },
-      public: {
-        http: ['https://rpc.sepolia.org'],
-      },
-    },
-    blockExplorers: {
-      default: { name: 'Etherscan', url: 'https://sepolia.etherscan.io' },
     },
     testnet: true,
   },

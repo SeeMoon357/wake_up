@@ -8,7 +8,6 @@ import { buildCoachSummary, generateFallbackCoachAdvice, type CoachSummary } fro
 
 const EXPLORERS: Record<number, string> = {
   968: 'https://scan.bohr.life',
-  11155111: 'https://sepolia.etherscan.io',
 };
 
 type CoachSource = 'deepseek' | 'fallback' | 'loading';
