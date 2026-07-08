@@ -109,3 +109,5 @@ Built for BOT Chain Builder Challenge.
 - The frontend only sends a structured on-chain summary to `/api/coach`.
 - The AI Coach does not receive private keys, seed phrases, or wallet signatures.
 - If `NEXT_PUBLIC_CONTRACT_ADDRESS` has no bytecode on the current chain, the app disables write actions to prevent accidental no-op transactions.
+
+<!-- redeploy: bot-chain-ai-coach preview -->
