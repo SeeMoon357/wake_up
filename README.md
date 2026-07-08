@@ -90,7 +90,8 @@ Open `http://localhost:3000`.
 - BOT Chain contract: `0xb5586CC5D58f25Bb28260aa5405493930c8E2DFe`
 - BOTScan contract: `https://scan.bohr.life/address/0xb5586CC5D58f25Bb28260aa5405493930c8E2DFe`
 - Deployment tx: `https://scan.bohr.life/tx/0xec9deb704d7be1d88906351208efbde4ad649f001a10703af4a17e97041d20d1`
-- Demo tx: add one `join` transaction hash after the live demo wallet joins.
+- Demo join tx: `0xdbe5cbed5cd9af93812bca4e43c01eb28c3a5646476dc7961632e9e4af7dcd93`
+- Demo join tx link: `https://scan.bohr.life/tx/0xdbe5cbed5cd9af93812bca4e43c01eb28c3a5646476dc7961632e9e4af7dcd93`
 - Suggested track: Open Track / EVM Deployment
 
 ## X Post Template
