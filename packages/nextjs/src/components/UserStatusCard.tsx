@@ -9,7 +9,18 @@ import { formatTimestamp, timeUntil } from '@/utils/timeUtils';
  * 显示用户当前的挑战状态、押金、连胜等信息
  */
 export function UserStatusCard() {
-  const { userData, userStatus } = useWakeUp();
+  const { userData, userStatus, isContractReady, isCheckingContract, contractError } = useWakeUp();
+
+  if (!isContractReady && !isCheckingContract) {
+    return (
+      <div className="card">
+        <h2 className="text-2xl font-bold text-gray-900 mb-4">我的挑战</h2>
+        <div className="bg-red-50 border border-red-200 rounded-lg p-4 text-sm text-red-700">
+          {contractError || '当前 BOT Chain 合约未部署或地址错误'}
+        </div>
+      </div>
+    );
+  }
 
   if (!userData) {
     return (
@@ -53,7 +64,7 @@ export function UserStatusCard() {
             <div className="flex items-center justify-between">
               <span className="text-gray-600">💰 押金</span>
               <span className="text-2xl font-bold text-primary-600">
-                {formatETH(userData.deposit)} ETH
+                {formatETH(userData.deposit)} BOT
               </span>
             </div>
           </div>
@@ -121,7 +132,7 @@ export function UserStatusCard() {
                 <div>
                   <div className="font-bold text-yellow-900">恭喜完成挑战！</div>
                   <div className="text-sm text-yellow-700">
-                    你可以提现 {formatETH(userData.deposit)} ETH 了
+                    你可以提现 {formatETH(userData.deposit)} BOT 了
                   </div>
                 </div>
               </div>

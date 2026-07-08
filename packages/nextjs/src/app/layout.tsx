@@ -3,13 +3,13 @@ import './globals.css';
 import { Providers } from './providers';
 
 export const metadata: Metadata = {
-  title: '醒了吗 - 用区块链战胜起床困难症',
-  description: '通过质押 ETH 和智能合约的强制力，帮助你养成早起习惯',
+  title: 'Wake Up',
+  description: '基于 BOT Chain 的早起质押挑战，用真实链上历史驱动 AI 教练建议',
   keywords: ['Web3', 'DAO', '早起', '习惯养成', '区块链', '醒了吗'],
   authors: [{ name: '醒了吗团队' }],
   openGraph: {
-    title: '醒了吗',
-    description: '用区块链的力量，帮你战胜起床困难症',
+    title: 'Wake Up',
+    description: '用 BOT Chain 和 AI Coach 帮你战胜起床困难症',
     type: 'website',
   },
 };

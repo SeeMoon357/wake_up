@@ -10,7 +10,8 @@ import { TimePicker } from './TimePicker';
  * 根据用户状态显示打卡或重启界面
  */
 export function CheckInCard({ isRestart = false }: { isRestart?: boolean }) {
-  const { checkIn, restart, isPending, isConfirming, userData, userStatus, isUserStatusFallback } = useWakeUp();
+  const { checkIn, restart, isPending, isConfirming, userData, userStatus, isUserStatusFallback, isContractReady, isCheckingContract, contractError } = useWakeUp();
+  const isActionDisabled = isPending || isConfirming || isCheckingContract || !isContractReady;
   
   const [nextWakeTime, setNextWakeTime] = useState('07:00');
   const [error, setError] = useState('');
@@ -59,6 +60,11 @@ export function CheckInCard({ isRestart = false }: { isRestart?: boolean }) {
   const handleCheckIn = () => {
     setError('');
 
+    if (!isContractReady) {
+      setError(contractError || '当前 BOT Chain 合约未部署或地址错误');
+      return;
+    }
+
     // 验证时间格式
     if (!nextWakeTime.match(/^\d{2}:\d{2}$/)) {
       setError('请输入有效的时间格式（HH:mm）');
@@ -75,6 +81,11 @@ export function CheckInCard({ isRestart = false }: { isRestart?: boolean }) {
   // 处理重启
   const handleRestart = () => {
     setError('');
+
+    if (!isContractReady) {
+      setError(contractError || '当前 BOT Chain 合约未部署或地址错误');
+      return;
+    }
 
     // 验证时间格式
     if (!nextWakeTime.match(/^\d{2}:\d{2}$/)) {
@@ -119,8 +130,14 @@ export function CheckInCard({ isRestart = false }: { isRestart?: boolean }) {
             label="⏰ 新的起床时间（明天）"
             value={nextWakeTime}
             onChange={setNextWakeTime}
-            disabled={isPending || isConfirming}
+            disabled={isActionDisabled}
           />
+
+          {!isContractReady && !isCheckingContract && (
+            <div className="bg-red-50 border border-red-200 rounded-lg p-3 text-sm text-red-700">
+              当前 BOT Chain 合约未部署或地址错误。
+            </div>
+          )}
 
           {/* 错误提示 */}
           {error && (
@@ -132,7 +149,7 @@ export function CheckInCard({ isRestart = false }: { isRestart?: boolean }) {
           {/* 提交按钮 */}
           <button
             onClick={handleRestart}
-            disabled={isPending || isConfirming}
+            disabled={isActionDisabled}
             className="btn-primary w-full bg-red-500 hover:bg-red-600"
           >
             {isPending || isConfirming ? (
@@ -187,9 +204,15 @@ export function CheckInCard({ isRestart = false }: { isRestart?: boolean }) {
           label="⏰ 起床时间"
           value={nextWakeTime}
           onChange={setNextWakeTime}
-          disabled={isPending || isConfirming || !canCheckIn}
+          disabled={isActionDisabled || !canCheckIn}
           description="打卡的同时需要设定下一次的起床时间"
         />
+
+        {!isContractReady && !isCheckingContract && (
+          <div className="bg-red-50 border border-red-200 rounded-lg p-3 text-sm text-red-700">
+            当前 BOT Chain 合约未部署或地址错误。
+          </div>
+        )}
 
         {/* 错误提示 */}
         {error && (
@@ -201,7 +224,7 @@ export function CheckInCard({ isRestart = false }: { isRestart?: boolean }) {
         {/* 打卡按钮 */}
         <button
           onClick={handleCheckIn}
-          disabled={isPending || isConfirming || !canCheckIn}
+          disabled={isActionDisabled || !canCheckIn}
           className={`btn-primary w-full ${canCheckIn ? 'animate-pulse-slow' : ''}`}
         >
           {isPending || isConfirming ? (

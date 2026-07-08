@@ -38,7 +38,7 @@ export function StatsView() {
           <div>
             <div className="text-sm text-green-600 mb-1">💎 总锁仓量</div>
             <div className="text-3xl font-bold text-green-900">
-              {formatETH(stats.totalLocked, 3)} ETH
+              {formatETH(stats.totalLocked, 3)} BOT
             </div>
           </div>
           <div className="text-5xl opacity-20">💰</div>

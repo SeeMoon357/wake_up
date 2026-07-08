@@ -7,6 +7,7 @@ import { JoinCard } from '@/components/JoinCard';
 import { CheckInCard } from '@/components/CheckInCard';
 import { StatsView } from '@/components/StatsView';
 import { WithdrawCard } from '@/components/WithdrawCard';
+import { AICoachCard } from '@/components/AICoachCard';
 
 export default function Home() {
   const { isConnected, userData, userStatus } = useWakeUp();
@@ -22,7 +23,7 @@ export default function Home() {
               <span className="text-3xl">🌅</span>
               <div>
                 <h1 className="text-xl font-bold text-gray-900">醒了吗</h1>
-                <p className="text-xs text-gray-500">用区块链战胜起床困难症</p>
+                <p className="text-xs text-gray-500">BOT Chain 早起质押挑战</p>
               </div>
             </div>
 
@@ -38,7 +39,7 @@ export default function Home() {
               {/* Sepolia 网络标识 */}
               <div className="hidden sm:flex items-center space-x-2 px-3 py-1.5 bg-gray-100 rounded-lg border border-gray-200">
                 <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
-                <span className="text-sm font-medium text-gray-700">Sepolia Testnet</span>
+                <span className="text-sm font-medium text-gray-700">BOT Chain Testnet</span>
               </div>
               
               <ConnectButton />
@@ -57,9 +58,9 @@ export default function Home() {
               欢迎来到「醒了吗」
             </h2>
             <p className="text-xl text-gray-600 mb-8 max-w-2xl mx-auto">
-              通过质押 ETH 和智能合约的强制力，帮助你养成早起习惯。
+              通过质押 BOT 和智能合约的强制力，帮助你养成早起习惯。
               <br />
-              连续打卡 3 天，取回全额押金！
+              连续打卡 3 天，取回全额押金，并获得 AI 教练建议！
             </p>
             <div className="flex justify-center">
               <ConnectButton />
@@ -78,14 +79,14 @@ export default function Home() {
                 <div className="text-4xl mb-4">⏰</div>
                 <h3 className="font-bold text-lg mb-2">精确验证</h3>
                 <p className="text-gray-600 text-sm">
-                  智能合约自动验证，无法作弊
+                  BOT Chain 低成本记录每日打卡
                 </p>
               </div>
               <div className="card text-center">
                 <div className="text-4xl mb-4">🌐</div>
                 <h3 className="font-bold text-lg mb-2">完全去中心化</h3>
                 <p className="text-gray-600 text-sm">
-                  无需信任第三方，规则由代码保证
+                  真实链上历史驱动 AI 教练建议
                 </p>
               </div>
             </div>
@@ -127,7 +128,7 @@ export default function Home() {
               <div className="space-y-3 text-sm text-gray-600">
                 <div className="flex items-start space-x-2">
                   <span className="font-bold text-primary-500">1.</span>
-                  <p>质押 0.001-1 ETH，设定明天的起床时间</p>
+                  <p>质押 0.001-1 BOT，设定明天的起床时间</p>
                 </div>
                 <div className="flex items-start space-x-2">
                   <span className="font-bold text-primary-500">2.</span>
@@ -147,6 +148,8 @@ export default function Home() {
         )}
       </div>
 
+      <AICoachCard />
+
       {/* 页脚 */}
       <footer className="border-t border-gray-200 mt-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -155,7 +158,7 @@ export default function Home() {
             <p>让每个早晨都充满可能</p>
             <div className="mt-4 space-x-4">
               <a
-                href="https://sepolia.etherscan.io/address/0xE5181de9751b82C86ce1f5D5bd2F7B183e8cBd37"
+                href="https://scan.bohr.life"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-primary-500 hover:text-primary-600"

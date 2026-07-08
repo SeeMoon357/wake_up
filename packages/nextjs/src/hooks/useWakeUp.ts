@@ -1,8 +1,9 @@
-import { useAccount, useBlockNumber, useReadContract, useWriteContract, useWaitForTransactionReceipt } from 'wagmi';
+import { useAccount, useBlockNumber, useChainId, usePublicClient, useReadContract, useWriteContract, useWaitForTransactionReceipt } from 'wagmi';
 import { CONTRACT_ADDRESS } from '@/config/wagmi';
 import WakeUpABIJson from '@/contracts/WakeUp.json';
 import { useEffect, useState } from 'react';
 import type { Abi } from 'viem';
+import { buildWakeUpCacheKey } from '@/utils/wakeUpCache';
 
 type AbiContainer = { abi: readonly unknown[] };
 
@@ -41,8 +42,64 @@ export interface ContractStats {
  */
 export function useWakeUp() {
   const { address, isConnected } = useAccount();
+  const chainId = useChainId();
+  const publicClient = usePublicClient();
   const [localUserData, setLocalUserData] = useState<UserData | null>(null);
+  const [isContractReady, setIsContractReady] = useState(false);
+  const [isCheckingContract, setIsCheckingContract] = useState(true);
+  const [contractError, setContractError] = useState<string | null>(null);
   const { data: blockNumber } = useBlockNumber({ watch: true });
+  const cacheKey = address
+    ? buildWakeUpCacheKey({ chainId, contractAddress: CONTRACT_ADDRESS, address })
+    : null;
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const checkContract = async () => {
+      if (!publicClient || !CONTRACT_ADDRESS) {
+        setIsContractReady(false);
+        setIsCheckingContract(false);
+        setContractError('当前网络未配置 WakeUp 合约地址');
+        setLocalUserData(null);
+        return;
+      }
+
+      setIsCheckingContract(true);
+      setContractError(null);
+
+      try {
+        const bytecode = await publicClient.getBytecode({ address: CONTRACT_ADDRESS });
+
+        if (cancelled) return;
+
+        if (!bytecode || bytecode === '0x') {
+          setIsContractReady(false);
+          setContractError('当前网络未检测到 WakeUp 合约，请检查合约地址或先部署合约');
+          setLocalUserData(null);
+        } else {
+          setIsContractReady(true);
+          setContractError(null);
+        }
+      } catch (err) {
+        if (cancelled) return;
+        console.error('检查 WakeUp 合约失败:', err);
+        setIsContractReady(false);
+        setContractError('无法检查当前网络的 WakeUp 合约状态');
+        setLocalUserData(null);
+      } finally {
+        if (!cancelled) {
+          setIsCheckingContract(false);
+        }
+      }
+    };
+
+    checkContract();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [chainId, publicClient]);
 
   // ==================== 读取函数 ====================
 
@@ -53,7 +110,7 @@ export function useWakeUp() {
     functionName: 'getUser',
     args: address ? [address] : undefined,
     query: {
-      enabled: !!address,
+      enabled: !!address && isContractReady,
       refetchInterval: 5000,
       refetchOnWindowFocus: true,
     },
@@ -66,7 +123,7 @@ export function useWakeUp() {
     functionName: 'getUserStatus',
     args: address ? [address] : undefined,
     query: {
-      enabled: !!address,
+      enabled: !!address && isContractReady,
       refetchInterval: 5000,
       refetchOnWindowFocus: true,
     },
@@ -78,6 +135,7 @@ export function useWakeUp() {
     abi: WakeUpABI,
     functionName: 'getStats',
     query: {
+      enabled: isContractReady,
       refetchInterval: 10000,
       refetchOnWindowFocus: true,
     },
@@ -88,18 +146,27 @@ export function useWakeUp() {
     address: CONTRACT_ADDRESS,
     abi: WakeUpABI,
     functionName: 'MIN_DEPOSIT',
+    query: {
+      enabled: isContractReady,
+    },
   });
 
   const { data: maxDeposit } = useReadContract({
     address: CONTRACT_ADDRESS,
     abi: WakeUpABI,
     functionName: 'MAX_DEPOSIT',
+    query: {
+      enabled: isContractReady,
+    },
   });
 
   const { data: successThreshold } = useReadContract({
     address: CONTRACT_ADDRESS,
     abi: WakeUpABI,
     functionName: 'SUCCESS_THRESHOLD',
+    query: {
+      enabled: isContractReady,
+    },
   });
 
   // ==================== 写入函数 ====================
@@ -115,8 +182,7 @@ export function useWakeUp() {
 
   // 缓存用户数据到 localStorage
   useEffect(() => {
-    if (userData && address) {
-      const cacheKey = `wakeup_user_${address}`;
+    if (userData && cacheKey && isContractReady) {
       localStorage.setItem(cacheKey, JSON.stringify({
         deposit: userData.deposit.toString(),
         nextCheckIn: userData.nextCheckIn.toString(),
@@ -126,12 +192,11 @@ export function useWakeUp() {
       }));
       setLocalUserData(userData);
     }
-  }, [userData, address]);
+  }, [userData, cacheKey, isContractReady]);
 
   // 从 localStorage 加载缓存
   useEffect(() => {
-    if (address && !userData) {
-      const cacheKey = `wakeup_user_${address}`;
+    if (cacheKey && isContractReady && !userData) {
       const cached = localStorage.getItem(cacheKey);
       if (cached) {
         try {
@@ -148,7 +213,7 @@ export function useWakeUp() {
         }
       }
     }
-  }, [address, userData]);
+  }, [cacheKey, isContractReady, userData]);
 
   // ==================== 合约交互函数 ====================
 
@@ -158,6 +223,7 @@ export function useWakeUp() {
    * @param depositAmount - 押金金额（Wei）
    */
   const join = (firstTarget: bigint, depositAmount: bigint) => {
+    if (!isContractReady) return;
     writeContract({
       address: CONTRACT_ADDRESS,
       abi: WakeUpABI,
@@ -172,6 +238,7 @@ export function useWakeUp() {
    * @param nextTarget - 下次打卡时间戳（秒）
    */
   const checkIn = (nextTarget: bigint) => {
+    if (!isContractReady) return;
     writeContract({
       address: CONTRACT_ADDRESS,
       abi: WakeUpABI,
@@ -185,6 +252,7 @@ export function useWakeUp() {
    * @param newTarget - 新的首次打卡时间戳（秒）
    */
   const restart = (newTarget: bigint) => {
+    if (!isContractReady) return;
     writeContract({
       address: CONTRACT_ADDRESS,
       abi: WakeUpABI,
@@ -197,6 +265,7 @@ export function useWakeUp() {
    * 提现
    */
   const withdraw = () => {
+    if (!isContractReady) return;
     writeContract({
       address: CONTRACT_ADDRESS,
       abi: WakeUpABI,
@@ -208,6 +277,7 @@ export function useWakeUp() {
    * 刷新所有数据
    */
   const refetchAll = () => {
+    if (!isContractReady) return;
     refetchUser();
     refetchStatus();
     refetchStats();
@@ -225,10 +295,10 @@ export function useWakeUp() {
 
   // 新区块到来时刷新关键状态，避免窗口切换时 UI 卡在旧状态
   useEffect(() => {
-    if (!address || blockNumber === undefined) return;
+    if (!address || blockNumber === undefined || !isContractReady) return;
     refetchUser();
     refetchStatus();
-  }, [address, blockNumber]);
+  }, [address, blockNumber, isContractReady]);
 
   // 页面重新回到前台时主动刷新，避免移动端后台恢复后状态滞后
   useEffect(() => {
@@ -242,11 +312,11 @@ export function useWakeUp() {
     return () => {
       document.removeEventListener('visibilitychange', onVisibilityChange);
     };
-  }, [address]);
+  }, [address, isContractReady]);
 
   // 当链上状态短暂读取失败时，使用 nextCheckIn 本地推导，避免“同步中”阻塞打卡
-  const currentUserData = userData || localUserData;
-  const isUserStatusFallback = !userStatus && !!currentUserData;
+  const currentUserData = isContractReady ? (userData || localUserData) : null;
+  const isUserStatusFallback = isContractReady && !userStatus && !!currentUserData;
   const resolvedUserStatus = (() => {
     if (userStatus) {
       return {
@@ -274,6 +344,10 @@ export function useWakeUp() {
     // 连接状态
     address,
     isConnected,
+    chainId,
+    isContractReady,
+    isCheckingContract,
+    contractError,
 
     // 用户数据（优先使用链上数据，否则使用缓存）
     userData: currentUserData,

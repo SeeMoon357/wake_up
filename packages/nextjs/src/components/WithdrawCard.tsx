@@ -8,9 +8,11 @@ import { formatETH } from '@/utils/formatters';
  * 用户完成挑战后提现押金
  */
 export function WithdrawCard() {
-  const { withdraw, isPending, isConfirming, userData } = useWakeUp();
+  const { withdraw, isPending, isConfirming, userData, isContractReady, isCheckingContract } = useWakeUp();
+  const isActionDisabled = isPending || isConfirming || isCheckingContract || !isContractReady;
 
   const handleWithdraw = () => {
+    if (!isContractReady) return;
     withdraw();
   };
 
@@ -34,14 +36,20 @@ export function WithdrawCard() {
         <div className="bg-white rounded-xl p-6 border-2 border-yellow-300 shadow-lg">
           <div className="text-sm text-gray-600 mb-2">💰 可提现金额</div>
           <div className="text-4xl font-bold text-yellow-600">
-            {userData ? formatETH(userData.deposit) : '0'} ETH
+            {userData ? formatETH(userData.deposit) : '0'} BOT
           </div>
         </div>
+
+        {!isContractReady && !isCheckingContract && (
+          <div className="bg-red-50 border border-red-200 rounded-lg p-3 text-sm text-red-700">
+            当前 BOT Chain 合约未部署或地址错误。
+          </div>
+        )}
 
         {/* 提现按钮 */}
         <button
           onClick={handleWithdraw}
-          disabled={isPending || isConfirming}
+          disabled={isActionDisabled}
           className="btn-primary w-full bg-gradient-to-r from-yellow-500 to-amber-500 hover:from-yellow-600 hover:to-amber-600"
         >
           {isPending || isConfirming ? (

@@ -12,7 +12,8 @@ import { TimePicker } from './TimePicker';
  * 让用户设定押金金额和首次打卡时间
  */
 export function JoinCard() {
-  const { join, isPending, isConfirming, minDeposit, maxDeposit } = useWakeUp();
+  const { join, isPending, isConfirming, minDeposit, maxDeposit, isContractReady, isCheckingContract, contractError } = useWakeUp();
+  const isActionDisabled = isPending || isConfirming || isCheckingContract || !isContractReady;
   
   const [depositAmount, setDepositAmount] = useState('0.01');
   const [wakeTime, setWakeTime] = useState('07:00');
@@ -22,6 +23,11 @@ export function JoinCard() {
   const handleJoin = () => {
     setError('');
 
+    if (!isContractReady) {
+      setError(contractError || '当前 BOT Chain 合约未部署或地址错误');
+      return;
+    }
+
     // 验证押金金额
     const depositWei = parseETHInput(depositAmount);
     if (depositWei === 0n) {
@@ -30,12 +36,12 @@ export function JoinCard() {
     }
 
     if (minDeposit && depositWei < minDeposit) {
-      setError(`押金不能少于 ${formatEther(minDeposit)} ETH`);
+      setError(`押金不能少于 ${formatEther(minDeposit)} BOT`);
       return;
     }
 
     if (maxDeposit && depositWei > maxDeposit) {
-      setError(`押金不能超过 ${formatEther(maxDeposit)} ETH`);
+      setError(`押金不能超过 ${formatEther(maxDeposit)} BOT`);
       return;
     }
 
@@ -66,7 +72,7 @@ export function JoinCard() {
         {/* 押金金额输入 */}
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-2">
-            💰 押金金额（ETH）
+            💰 押金金额（BOT）
           </label>
           <input
             type="number"
@@ -77,11 +83,11 @@ export function JoinCard() {
             onChange={(e) => setDepositAmount(e.target.value)}
             className="input"
             placeholder="0.01"
-            disabled={isPending || isConfirming}
+            disabled={isActionDisabled}
           />
           <div className="mt-1 text-xs text-gray-500">
-            最小 {minDeposit ? formatEther(minDeposit) : '0.001'} ETH，
-            最大 {maxDeposit ? formatEther(maxDeposit) : '1'} ETH
+            最小 {minDeposit ? formatEther(minDeposit) : '0.001'} BOT，
+            最大 {maxDeposit ? formatEther(maxDeposit) : '1'} BOT
           </div>
         </div>
 
@@ -90,9 +96,15 @@ export function JoinCard() {
           label="⏰ 明天的起床时间"
           value={wakeTime}
           onChange={setWakeTime}
-          disabled={isPending || isConfirming}
+          disabled={isActionDisabled}
           description="你需要在这个时间前后 15 分钟内打卡"
         />
+
+        {!isContractReady && !isCheckingContract && (
+          <div className="bg-red-50 border border-red-200 rounded-lg p-3 text-sm text-red-700">
+            当前 BOT Chain 合约未部署或地址错误。
+          </div>
+        )}
 
         {/* 错误提示 */}
         {error && (
@@ -104,7 +116,7 @@ export function JoinCard() {
         {/* 提交按钮 */}
         <button
           onClick={handleJoin}
-          disabled={isPending || isConfirming}
+          disabled={isActionDisabled}
           className="btn-primary w-full"
         >
           {isPending || isConfirming ? (
