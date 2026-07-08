@@ -95,7 +95,7 @@ Open `http://localhost:3000`.
 ## Submission Package
 
 - GitHub branch: `https://github.com/SeeMoon357/wake_up/tree/bot-chain-ai-coach`
-- Demo URL: `https://wakeup03-4npq9zext-seemoon357s-projects.vercel.app`
+- Demo URL: `https://wakeup03-6iknd6n6x-seemoon357s-projects.vercel.app`
 - BOT Chain contract: `0xb5586CC5D58f25Bb28260aa5405493930c8E2DFe`
 - BOTScan contract: `https://scan.bohr.life/address/0xb5586CC5D58f25Bb28260aa5405493930c8E2DFe`
 - Deployment tx: `https://scan.bohr.life/tx/0xec9deb704d7be1d88906351208efbde4ad649f001a10703af4a17e97041d20d1`
